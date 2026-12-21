@@ -3,16 +3,16 @@ import { db } from "@/utils/firebase"
 import { doc, getDoc } from "firebase/firestore"
 
 const getUserWithId = async (id: string) => {
+    if(!id) return null
     const ref = doc(db, 'users', id)
-    console.log(id)
     const user = await getDoc(ref)
 
     if(user.exists()){
         const data = user.data() as UserDetails
-        if(data.applied){
-            delete data['applied']
-        }
-        data['id'] = data.id
+        delete data['applied']
+        // older profiles stored the email here; never pass it to a page
+        delete (data as { email?: string })['email']
+        data['id'] = user.id
         return data as UserDetails
     }
     else{
