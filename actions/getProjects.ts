@@ -1,18 +1,15 @@
-import {db} from '@/utils/firebase'
-import {collection, getDocs, query, orderBy} from 'firebase/firestore'
-import {Project} from '@/types'
+import { db, isFirebaseConfigured } from '@/utils/firebase'
+import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore'
+import { Project } from '@/types'
+import { toProject } from '@/lib/projects'
 
-const getProjects = async () => {
-    const data : Project[] = []
+const getProjects = async (max?: number): Promise<Project[]> => {
+    if (!isFirebaseConfigured) return []
     const ref = collection(db, 'projects')
-    const projects = await getDocs(query(ref, orderBy('created_at', 'desc')))
-    projects.forEach((doc) => {
-        const project : Project = doc.data() as Project
-        delete project.created_at
-        project['id'] = doc.id
-        data.push(project as Project)
-    })
-
-    return (data as Project[]) || null
+    const q = max
+        ? query(ref, orderBy('created_at', 'desc'), limit(max))
+        : query(ref, orderBy('created_at', 'desc'))
+    const snapshot = await getDocs(q)
+    return snapshot.docs.map((doc) => toProject(doc.id, doc.data()))
 }
 export default getProjects

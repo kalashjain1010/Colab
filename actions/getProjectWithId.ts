@@ -1,21 +1,12 @@
-import { Project } from "@/types"
-import { collection, doc, getDoc, getDocs } from "firebase/firestore"
-import {db} from '@/utils/firebase'
+import { doc, getDoc } from "firebase/firestore"
+import { db, isFirebaseConfigured } from '@/utils/firebase'
+import { toProject } from "@/lib/projects"
 
 const getProjectWithId = async (id: string) => {
-    if(!id){
+    if (!id || !isFirebaseConfigured) {
         return null
     }
-    const docRef = doc(db, 'projects', id)
-    const project = await getDoc(docRef)
-    if(project.exists()){
-        const res = project.data() as Project
-        delete res.created_at
-        res['id'] = project.id
-        return res as Project
-    }
-    else{
-        return null
-    }
+    const project = await getDoc(doc(db, 'projects', id))
+    return project.exists() ? toProject(project.id, project.data()) : null
 }
 export default getProjectWithId
