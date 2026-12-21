@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "emulators": "npx -y firebase-tools@13 emulators:start --only auth,firestore --project demo-cre8team",
+    "seed": "node scripts/seed-emulator.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.0.4",
