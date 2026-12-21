@@ -36,6 +36,7 @@ const ProjectClient: React.FC<ProjectClientProps> = ({ projects }) => {
     if (!context?.user) {
       onClose();
       router.push("/login");
+      return;
     }
     onOpen();
   };
@@ -71,7 +72,8 @@ const ProjectClient: React.FC<ProjectClientProps> = ({ projects }) => {
             </div>
 
             <Input
-              type="text"
+              type="search"
+              aria-label="Search projects by title"
               placeholder="Search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -85,8 +87,8 @@ const ProjectClient: React.FC<ProjectClientProps> = ({ projects }) => {
             </div>
           ) : (
             <div className="md:px-24 lg:px-40 xl:px-64 mt-16 px-10 flex flex-col gap-y-6">
-              {projectsState.map((project, idx) => (
-                <ProjectItem key={idx} project={project} onClick={onclick} />
+              {projectsState.map((project) => (
+                <ProjectItem key={project.id} project={project} onClick={onclick} />
               ))}
             </div>
           )}

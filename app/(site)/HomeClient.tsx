@@ -44,7 +44,8 @@ const HomeClient = () => {
             <Image
               className="shadow-lg shadow-slate-200"
               src="/images/Splash Image.svg"
-              alt="splash image"
+              alt=""
+              priority
               width={600}
               height={500}
             />

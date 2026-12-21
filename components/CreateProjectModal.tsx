@@ -38,7 +38,7 @@ const CreateProjectModal: React.FC<CreateProjectModal> = ({
                 w-full
                 md:w-[80vw]
                 lg:w-[70vw]
-                xl:[60vw]
+                xl:w-[60vw]
                 rounded-md
                 bg-neutral-50
                 p-10
@@ -52,10 +52,10 @@ const CreateProjectModal: React.FC<CreateProjectModal> = ({
           </Dialog.Description>
           <div>{children}</div>
           <Dialog.Close
-            asChild
-            className="absolute top-[10px] right-[10px] hover:text-black text-neutral-500 items-center inline-flex rounded-full focus:outline-none cursor-pointer transition"
+            aria-label="Close"
+            className="absolute top-[10px] right-[10px] hover:text-black text-neutral-500 items-center inline-flex rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700 cursor-pointer transition"
           >
-            <IoMdClose />
+            <IoMdClose size={20} aria-hidden="true" />
           </Dialog.Close>
         </Dialog.Content>
       </Dialog.Portal>

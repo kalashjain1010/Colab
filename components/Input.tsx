@@ -12,7 +12,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         type={type}
         disabled={disabled}
         className={twMerge(
-          "flex w-full rounded-md bg-blue-100 border border-transparent p-3 text-sm placeholder:text-neutral-400 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none",
+          "flex w-full rounded-md bg-blue-100 border border-transparent p-3 text-sm placeholder:text-neutral-400 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700",
           className
         )}
         {...props}

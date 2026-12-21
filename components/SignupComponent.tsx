@@ -2,19 +2,37 @@
 
 import Input from "./Input";
 import AuthModal from "./AuthModal";
-import { useForm, FieldValues, SubmitHandler } from "react-hook-form";
+import FieldError from "./FieldError";
+import { useForm, FieldValues, SubmitHandler, FieldError as RHFFieldError } from "react-hook-form";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import {auth, db} from '@/utils/firebase'
-import { use, useContext, useState } from "react";
+import { FirebaseError } from "firebase/app";
+import { auth, db } from "@/utils/firebase";
+import { useState } from "react";
 import { toast } from "react-hot-toast";
-import { useRouter } from "next/navigation";
-import { userContext } from "@/app/hooks/useUser";
 import { doc, setDoc } from "firebase/firestore";
+import Link from "next/link";
+
+const signupErrorMessage = (error: unknown) => {
+  if (error instanceof FirebaseError) {
+    switch (error.code) {
+      case "auth/email-already-in-use":
+        return "An account with this email already exists";
+      case "auth/invalid-email":
+        return "Enter a valid email";
+      case "auth/weak-password":
+        return "Password must be at least 6 characters";
+    }
+  }
+  return "Signup failed, please try again";
+};
 
 const SignupComponent = () => {
-  const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const { register, handleSubmit, reset } = useForm<FieldValues>({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FieldValues>({
     defaultValues: {
       name: "",
       email: "",
@@ -22,65 +40,79 @@ const SignupComponent = () => {
     },
   });
 
+  // On success the auth listener sets the user and AuthModal redirects to /Projects.
   const onSubmit: SubmitHandler<FieldValues> = async (values) => {
     setIsLoading(true);
-
-    console.log([values.email, values.password]);
-
     try {
-
-      const response = await createUserWithEmailAndPassword(auth, values.email, values.password)
-
-      if(!response.user){
-        return toast.error('Something went wrong')
-      }
-
-      const docRef = doc(db, 'users', response.user.uid)
-
-      const makeNewUser = await setDoc(docRef, {
+      const response = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      await setDoc(doc(db, "users", response.user.uid), {
         name: values.name,
         email: values.email,
-        applied: []
-      })
-
-      toast.success("Signup completed")
-
-      // createUserWithEmailAndPassword(auth, values.email, values.password)
-      //   .then((res) => toast.success("/user created"))
-      //   .catch((error) => toast.error(error.message));
+        applied: [],
+      });
+      toast.success("Signup completed");
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      toast.error(signupErrorMessage(error));
+    } finally {
+      setIsLoading(false);
     }
-    router.push('/login')
-
-    setIsLoading(false);
   };
+
   const body = (
     <>
       <div className="w-full mb-3">
-        <div className="text-sm text-neutral-800">Name</div>
+        <label htmlFor="signup-name" className="text-sm text-neutral-800">Name</label>
         <Input
+          id="signup-name"
           type="text"
+          autoComplete="name"
           placeholder="Enter name"
-          {...register("name", { required: true })}
+          disabled={isLoading}
+          aria-invalid={!!errors.name}
+          aria-describedby="signup-name-error"
+          {...register("name", { required: "Name is required" })}
         />
+        <FieldError id="signup-name-error" error={errors.name as RHFFieldError | undefined} />
       </div>
       <div className="w-full mb-3">
-        <div className="text-sm text-neutral-800">Email Address</div>
+        <label htmlFor="signup-email" className="text-sm text-neutral-800">Email Address</label>
         <Input
-          type="text"
+          id="signup-email"
+          type="email"
+          autoComplete="email"
           placeholder="Enter email address"
-          {...register("email", { required: true })}
+          disabled={isLoading}
+          aria-invalid={!!errors.email}
+          aria-describedby="signup-email-error"
+          {...register("email", {
+            required: "Email is required",
+            pattern: { value: /^\S+@\S+\.\S+$/, message: "Enter a valid email" },
+          })}
         />
+        <FieldError id="signup-email-error" error={errors.email as RHFFieldError | undefined} />
       </div>
       <div className="w-full mb-3">
-        <div className="text-sm text-neutral-800">Password</div>
+        <label htmlFor="signup-password" className="text-sm text-neutral-800">Password</label>
         <Input
+          id="signup-password"
           type="password"
-          placeholder="Enter password"
-          {...register("password", { required: true })}
+          autoComplete="new-password"
+          placeholder="Enter password (min. 6 characters)"
+          disabled={isLoading}
+          aria-invalid={!!errors.password}
+          aria-describedby="signup-password-error"
+          {...register("password", {
+            required: "Password is required",
+            minLength: { value: 6, message: "Password must be at least 6 characters" },
+          })}
         />
+        <FieldError id="signup-password-error" error={errors.password as RHFFieldError | undefined} />
       </div>
+      <p className="text-sm text-neutral-600 mb-2">
+        Already have an account?{" "}
+        <Link href="/login" className="text-blue-700 underline">Log in</Link>
+      </p>
     </>
   );
   return (

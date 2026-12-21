@@ -1,23 +1,25 @@
 'use client'
 
-import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import React from "react";
-
 
 interface NavItemsLabel{
     label: string;
-    onClick: () => void
+    href: string;
 }
 const NavItems: React.FC<NavItemsLabel> = ({
-    label, onClick
+    label, href
 }) => {
-    const path = usePathname().split("/")[1]
-    console.log(path)
-    const router = useRouter()
+    const active = usePathname().split("/")[1] === label
     return (
-        <div className={`flex items-center justify-center cursor-pointer px-3 hover:text-neutral-700 transition ${path === label && 'font-semibold text-blue-800'}`} onClick={onClick}>
+        <Link
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={`flex items-center justify-center px-3 hover:text-neutral-700 transition ${active ? 'font-semibold text-blue-800' : ''}`}
+        >
             {label}
-        </div>
+        </Link>
     )
 }
 export default NavItems

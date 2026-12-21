@@ -8,6 +8,7 @@ import { toast } from "react-hot-toast";
 
 type UserContextType = {
     user: User | null
+    loading: boolean
 }
 
 export const userContext = createContext<UserContextType | undefined>(undefined)
@@ -18,20 +19,19 @@ export interface Props{
 
 export const MyUserContextProvider = (props: Props) => {
     const [user, setUser] = useState<User | null>(null)
+    const [loading, setLoading] = useState(true)
 
-    const getUserDetails = () => {
-        // TODO : Get user details
-    }
-    
     useEffect(() => {
-        onAuthStateChanged(auth, (user) => {
+        return onAuthStateChanged(auth, (user) => {
             setUser(user)
+            setLoading(false)
         }, (error) => {
+            setLoading(false)
             toast.error(error.message)
         })
     }, [])
 
-    const value = {user}
+    const value = {user, loading}
 
     return (
         <userContext.Provider value={value} {...props} />
