@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useContext, useEffect } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "react-hot-toast";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { LuBuilding2, LuGlobe2, LuShuffle } from "react-icons/lu";
@@ -16,6 +16,7 @@ import Field, { Input, Textarea } from "@/components/ui/Field";
 import TagInput from "@/components/ui/TagInput";
 import Skeleton from "@/components/ui/Skeleton";
 import { MAX_SKILLS, SUGGESTED_SKILLS, WORK_TYPES } from "@/lib/projects";
+import { detectSkills } from "@/lib/skills";
 
 interface FormValues {
   title: string;
@@ -40,12 +41,13 @@ const NewProjectForm = () => {
     register,
     control,
     handleSubmit,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     mode: "onTouched",
     defaultValues: { title: "", role: "", work_type: "", skills: [], description: "" },
   });
+  const [title, role, description, skills] = useWatch({ control, name: ["title", "role", "description", "skills"] });
+  const suggestions = [...new Set([...detectSkills(`${title} ${role} ${description}`, skills), ...SUGGESTED_SKILLS])];
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login?next=/Projects/new");
@@ -87,8 +89,6 @@ const NewProjectForm = () => {
     );
   }
 
-  const title = watch("title");
-  const description = watch("description");
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 rounded-card border border-line bg-surface p-6 shadow-card sm:p-8">
@@ -190,7 +190,7 @@ const NewProjectForm = () => {
                 onChange={field.onChange}
                 onBlur={field.onBlur}
                 max={MAX_SKILLS}
-                suggestions={SUGGESTED_SKILLS}
+                suggestions={suggestions}
                 invalid={!!errors.skills}
                 describedBy="skills-desc"
                 placeholder="e.g. React, Figma, Python"
