@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "react-hot-toast";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
@@ -38,11 +38,11 @@ const SignupForm = () => {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<Values>({ mode: "onTouched", defaultValues: { name: "", email: "", password: "" } });
 
-  const password = watch("password");
+  const password = useWatch({ control, name: "password" });
 
   // AuthShell redirects once the auth listener reports the new user.
   const onSubmit = async (values: Values) => {
@@ -51,7 +51,7 @@ const SignupForm = () => {
       const name = values.name.trim();
       await Promise.all([
         updateProfile(user, { displayName: name }),
-        setDoc(doc(db, "users", user.uid), { name, email: values.email.trim(), applied: [] }),
+        setDoc(doc(db, "users", user.uid), { name, applied: [] }),
       ]);
       toast.success("Account created");
     } catch (error) {

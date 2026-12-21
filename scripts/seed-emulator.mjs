@@ -77,7 +77,7 @@ const uids = [];
 for (const p of people) {
   const { user } = await createUserWithEmailAndPassword(auth, p.email, "password123");
   uids.push(user.uid);
-  await setDoc(doc(db, "users", user.uid), { name: p.name, email: p.email, applied: [] });
+  await setDoc(doc(db, "users", user.uid), { name: p.name, applied: [] });
   for (const proj of projects.filter((x) => people[x.by] === p)) {
     const { by, days, ...data } = proj;
     const ref = await addDoc(collection(db, "projects"), {

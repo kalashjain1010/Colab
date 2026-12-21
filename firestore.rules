@@ -21,9 +21,14 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      // Public pages render the poster's name server-side without auth.
-      allow read: if true;
-      allow create, update: if signedIn() && request.auth.uid == uid;
+      // Public pages render the poster's name server-side without auth, one profile at a time.
+      // Listing is blocked so profiles can't be scraped, and only name and applied can be stored.
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['name', 'applied']);
+      allow update: if signedIn() && request.auth.uid == uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'applied']);
     }
 
     match /projects/{projectId} {

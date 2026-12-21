@@ -9,9 +9,9 @@ const getUserWithId = async (id: string) => {
 
     if(user.exists()){
         const data = user.data() as UserDetails
-        if(data.applied){
-            delete data['applied']
-        }
+        delete data['applied']
+        // older profiles stored the email here; never pass it to a page
+        delete (data as { email?: string })['email']
         data['id'] = user.id
         return data as UserDetails
     }
