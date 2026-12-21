@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { LuAlertTriangle } from "react-icons/lu";
+import Button, { buttonClasses } from "@/components/ui/Button";
 
 const RouteError = ({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) => {
   useEffect(() => {
@@ -9,22 +11,20 @@ const RouteError = ({ error, reset }: { error: Error & { digest?: string }; rese
   }, [error]);
 
   return (
-    <div role="alert" className="flex flex-col items-center justify-center gap-y-4 h-[60vh] text-center px-6">
-      <h1 className="text-2xl font-semibold">Something went wrong</h1>
-      <p className="text-neutral-500">We couldn&apos;t load this page. Please try again.</p>
-      <div className="flex gap-x-4">
-        <button
-          type="button"
-          onClick={reset}
-          className="px-6 py-2 rounded-3xl bg-blue-700 text-white font-semibold hover:opacity-70 transition"
-        >
-          Try again
-        </button>
-        <Link href="/" className="px-6 py-2 rounded-3xl border border-blue-700 text-blue-700 font-semibold">
+    <div role="alert" className="mx-auto flex max-w-md flex-col items-center px-4 py-24 text-center">
+      <span className="grid h-12 w-12 place-items-center rounded-full bg-amber-50 text-amber-700">
+        <LuAlertTriangle className="h-6 w-6" aria-hidden="true" />
+      </span>
+      <h1 className="mt-5 text-display-md font-bold">Something went wrong</h1>
+      <p className="mt-2 text-ink-muted">We couldn&apos;t load this page. It might be a connection problem.</p>
+      <div className="mt-8 flex gap-3">
+        <Button onClick={reset}>Try again</Button>
+        <Link href="/" className={buttonClasses({ variant: "secondary" })}>
           Go home
         </Link>
       </div>
     </div>
   );
 };
+
 export default RouteError;
