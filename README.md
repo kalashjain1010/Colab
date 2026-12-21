@@ -1,38 +1,78 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Cre8Team
 
-## Getting Started
+A hiring and collaboration platform: people post projects they need help with, others browse and apply, and the poster reviews applicants and marks the ones they're interested in.
 
-First, run the development server:
+**Live:** [cre8-iota.vercel.app](https://cre8-iota.vercel.app)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
+Built by [Kalash Jain](https://github.com/kalashjain1010) together with an international team of collaborators.
+
+## Features
+
+- Email/password sign up and login (Firebase Auth)
+- Browse and search project posts
+- Create a project post (logged-in users)
+- Apply to a project with name, contact email, phone, and a profile link
+- Dashboard of your own posts, with an applicant list per post
+- Mark applicants as "Interested" to reveal their contact details
+
+## Stack
+
+- [Next.js 14](https://nextjs.org/) (App Router) + TypeScript
+- [Tailwind CSS](https://tailwindcss.com/)
+- [Firebase](https://firebase.google.com/): Authentication and Cloud Firestore
+- [Zustand](https://github.com/pmndrs/zustand) for modal state
+- [react-hook-form](https://react-hook-form.com/) for forms
+- [Radix UI Dialog](https://www.radix-ui.com/primitives/docs/components/dialog), [react-hot-toast](https://react-hot-toast.com/), [react-icons](https://react-icons.github.io/react-icons/)
+
+## Data model (Firestore)
+
+```
+users/{uid}                          name, email, applied[]
+projects/{projectId}                 title, description, user_id, applicants[], created_at
+projects/{projectId}/applicants/{uid} name, email, phone_number, linkedin, status ('pending' | 'accepted')
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Recommended security rules are in [`firestore.rules`](./firestore.rules). They are **not** deployed automatically; paste them into the Firebase console (Firestore > Rules) or run `firebase deploy --only firestore:rules`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Getting started
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Requires Node.js 18.17 or newer.
 
-## Learn More
+```bash
+git clone https://github.com/kalashjain1010/Colab.git
+cd Colab
+npm install
+cp .env.example .env.local   # fill in your Firebase web app config
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open [http://localhost:3000](http://localhost:3000).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Environment variables
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+All values come from your Firebase web app config (Project settings > General > Your apps). They are public client-side values; access control is enforced by Firestore security rules.
 
-## Deploy on Vercel
+| Variable | Firebase config field |
+| --- | --- |
+| `NEXT_PUBLIC_FIREBASE_APIKEY` | `apiKey` |
+| `NEXT_PUBLIC_FIREBASE_AUTHDOMAIN` | `authDomain` |
+| `NEXT_PUBLIC_FIREBASE_PROJECTID` | `projectId` |
+| `NEXT_PUBLIC_FIREBASE_STORAGEBUCKET` | `storageBucket` |
+| `NEXT_PUBLIC_FIREBASE_MESSAGINGSEMDERID` | `messagingSenderId` |
+| `NEXT_PUBLIC_FIREBASE_APPID` | `appId` |
+| `NEXT_PUBLIC_FIREBASE_MEASURMENTID` | `measurementId` (optional) |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The variable names keep their original spelling so existing deployments keep working.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+`npm run build` succeeds without these set (useful for CI), but the app can't talk to Firebase until they are provided.
 
-## Live Link
+In Firebase Auth, enable the **Email/Password** sign-in provider.
 
-[https://co-lab-hub.vercel.app/](https://cre8-iota.vercel.app/)
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
