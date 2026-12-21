@@ -1,11 +1,5 @@
-import getUserProjects from "@/actions/getUserProjects";
-import DashboardClient from "./DashboardClient";
+import { redirect } from "next/navigation";
 
-export const revalidate = 0;
+const LegacyDashboard = () => redirect("/Dashboard");
 
-const Dashboard = async ({ params }: { params: { id: string } }) => {
-  const projects = await getUserProjects(params.id);
-  return <DashboardClient projects={projects} id={params.id} />;
-};
-
-export default Dashboard;
+export default LegacyDashboard;
