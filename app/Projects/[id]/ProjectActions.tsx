@@ -36,8 +36,10 @@ const ProjectActions = ({ project }: { project: Project }) => {
 
   const [open, setOpen] = useState(false);
   const [preparing, setPreparing] = useState(false);
-  const [status, setStatus] = useState<ApplicantStatus | null | undefined>(undefined);
+  const [fetched, setFetched] = useState<{ uid: string; status: ApplicantStatus | null }>();
   const isOwner = !!user && user.uid === project.user_id;
+  const status = !user || isOwner ? null : fetched?.uid === user.uid ? fetched.status : undefined;
+  const setStatus = (next: ApplicantStatus | null) => user && setFetched({ uid: user.uid, status: next });
 
   const {
     register,
@@ -50,14 +52,12 @@ const ProjectActions = ({ project }: { project: Project }) => {
   });
 
   useEffect(() => {
-    if (!user || isOwner) {
-      setStatus(null);
-      return;
-    }
+    if (!user || isOwner) return;
     let cancelled = false;
+    const save = (next: ApplicantStatus | null) => !cancelled && setFetched({ uid: user.uid, status: next });
     getDoc(doc(db, "projects", project.id, "applicants", user.uid))
-      .then((snap) => !cancelled && setStatus(snap.exists() ? (snap.data().status as ApplicantStatus) : null))
-      .catch(() => !cancelled && setStatus(project.applicants.includes(user.uid) ? "pending" : null));
+      .then((snap) => save(snap.exists() ? (snap.data().status as ApplicantStatus) : null))
+      .catch(() => save(project.applicants.includes(user.uid) ? "pending" : null));
     return () => {
       cancelled = true;
     };

@@ -8,8 +8,8 @@ export const size = OG_SIZE;
 export const contentType = "image/png";
 export const revalidate = 300;
 
-export default async function Image({ params }: { params: { id: string } }) {
-  const project = await getProjectWithId(params.id).catch(() => null);
+export default async function Image({ params }: { params: Promise<{ id: string }> }) {
+  const project = await getProjectWithId((await params).id).catch(() => null);
   if (!project) {
     return new ImageResponse(<OgCard eyebrow="Cre8Team" title="Find people to build with." />, size);
   }

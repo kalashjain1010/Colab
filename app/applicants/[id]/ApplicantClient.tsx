@@ -1,7 +1,7 @@
 'use client'
 
 import Link from "next/link";
-import React, { useCallback, useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { doc, updateDoc } from "firebase/firestore";
 import { toast } from "react-hot-toast";
 import { LuArrowLeft, LuExternalLink, LuInbox, LuLock, LuMail, LuPhone } from "react-icons/lu";
@@ -27,19 +27,19 @@ const ApplicantClient = ({ project }: { project: Project | null }) => {
   const [fetchError, setFetchError] = useState(false);
   const [updating, setUpdating] = useState<string | null>(null);
 
-  const loadApplicants = useCallback(async () => {
-    if (!project) return;
-    try {
-      setApplicants(await getApplicantsById(project.id));
-    } catch (error) {
-      console.error(error);
-      setFetchError(true);
-    }
-  }, [project]);
-
   useEffect(() => {
-    if (isOwner) loadApplicants();
-  }, [isOwner, loadApplicants]);
+    if (!isOwner || !project) return;
+    let cancelled = false;
+    getApplicantsById(project.id)
+      .then((list) => !cancelled && setApplicants(list))
+      .catch((error) => {
+        console.error(error);
+        if (!cancelled) setFetchError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOwner, project]);
 
   const markInterested = async (applicantId: string) => {
     if (!project) return;

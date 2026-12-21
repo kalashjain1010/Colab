@@ -14,8 +14,10 @@ export const revalidate = 0;
 
 const loadProject = cache(getProjectWithId);
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  const project = await loadProject(params.id).catch(() => null);
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const project = await loadProject((await params).id).catch(() => null);
   if (!project) return { title: "Project not found" };
   const description = excerpt(
     [project.role && `Looking for: ${project.role}.`, project.description].filter(Boolean).join(" "),
@@ -30,8 +32,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   };
 }
 
-const ProjectPage = async ({ params }: { params: { id: string } }) => {
-  const project = await loadProject(params.id);
+const ProjectPage = async ({ params }: Props) => {
+  const project = await loadProject((await params).id);
   if (!project) notFound();
 
   const poster = await getUserWithId(project.user_id).catch(() => null);

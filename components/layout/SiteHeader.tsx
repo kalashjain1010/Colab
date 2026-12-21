@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useState } from "react";
 import { LuLogOut, LuMenu, LuPlus, LuX } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 import { userContext } from "@/app/hooks/useUser";
@@ -22,9 +22,9 @@ const SiteHeader = () => {
   const context = useContext(userContext);
   const user = context?.user;
   const loading = context?.loading ?? true;
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => setMenuOpen(false), [pathname]);
+  // the menu belongs to the page it was opened on, so navigating closes it
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const menuOpen = menuPath === pathname;
 
   const logout = async () => {
     await auth.signOut();
@@ -103,7 +103,7 @@ const SiteHeader = () => {
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMenuOpen((o) => !o)}
+          onClick={() => setMenuPath(menuOpen ? null : pathname)}
         >
           {menuOpen ? <LuX className="h-5 w-5" aria-hidden="true" /> : <LuMenu className="h-5 w-5" aria-hidden="true" />}
         </button>
