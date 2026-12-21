@@ -2,7 +2,8 @@ import ProfileCient from './ProfileCient'
 import getUserWithId from '@/actions/getUserWithId'
 
 const Profile = async ({params} : {params: {id: string}}) => {
-    const userDetails = await getUserWithId(params.id)
+    const user = await getUserWithId(params.id)
+    const userDetails = user ? { id: user.id, name: user.name } : null
     return (
         <ProfileCient userDetails={userDetails} />
     )

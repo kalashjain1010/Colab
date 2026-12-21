@@ -34,6 +34,6 @@ export interface Applicant{
 export interface UserDetails {
   id: string;
   name: string;
-  email: string;
+  email?: string;
   applied?: string[] | null
 }

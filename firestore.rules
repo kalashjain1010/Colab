@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// Not deployed automatically. Paste into Firebase console > Firestore > Rules
+// (or `firebase deploy --only firestore:rules`) after reviewing.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function projectOwner(projectId) {
+      return get(/databases/$(database)/documents/projects/$(projectId)).data.user_id;
+    }
+
+    match /users/{uid} {
+      // Public pages render the poster's name server-side without auth.
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.user_id == request.auth.uid;
+      allow update: if signedIn() && (
+        resource.data.user_id == request.auth.uid ||
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['applicants']) &&
+          request.resource.data.applicants.toSet() ==
+            resource.data.applicants.toSet().union([request.auth.uid].toSet())
+        )
+      );
+      allow delete: if signedIn() && resource.data.user_id == request.auth.uid;
+
+      match /applicants/{applicantId} {
+        allow read: if signedIn() &&
+          (request.auth.uid == applicantId || projectOwner(projectId) == request.auth.uid);
+        allow create: if signedIn() &&
+          request.auth.uid == applicantId &&
+          request.resource.data.status == 'pending';
+        allow update: if signedIn() &&
+          projectOwner(projectId) == request.auth.uid &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      }
+    }
+  }
+}

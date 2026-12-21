@@ -1,10 +1,8 @@
 "use client";
 
 import { Applicant } from "@/types";
-import React, { useState } from "react";
-// import { AiOutlineUser } from "react-icons/ai";
+import React from "react";
 import Button from "./Button";
-import { useRouter } from "next/navigation";
 import { TbWorldWww } from "react-icons/tb";
 
 interface ApplicantListProps {
@@ -12,21 +10,28 @@ interface ApplicantListProps {
   onClickInterested: (id: string) => void;
 }
 
+const isHttpUrl = (url: string) => /^https?:\/\//i.test(url);
+
 const ApplicantList: React.FC<ApplicantListProps> = ({
   details,
   onClickInterested,
 }) => {
-  const router = useRouter();
   return (
     <div className="">
       <div className="flex flex-row items-center p-4 justify-between hover:bg-blue-400/30 transition border border-transparent rounded-xl">
         <div className="flex flex-row items-center gap-x-2">
-          <TbWorldWww
-            onClick={() =>  window.open(details.linkedin, '_blank')}
-            size={25}
-            className="text-neutral- cursor-pointer"
-            target="_blank"
-          />
+          {details.linkedin && isHttpUrl(details.linkedin) ? (
+            <a
+              href={details.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Profile link for ${details.name}`}
+            >
+              <TbWorldWww size={25} aria-hidden="true" />
+            </a>
+          ) : (
+            <TbWorldWww size={25} aria-hidden="true" className="text-neutral-400" />
+          )}
           <p className="cursor-default">{details.name}</p>
         </div>
         <Button
@@ -38,8 +43,7 @@ const ApplicantList: React.FC<ApplicantListProps> = ({
               : "bg-white text-blue-800 border border-blue-800"
           }`}
         >
-          {/* {details.status === "pending" ? "Interested" : "Interested"} */}
-          Interested
+          {details.status === "accepted" ? "Accepted" : "Interested"}
         </Button>
       </div>
 

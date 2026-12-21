@@ -3,8 +3,8 @@ import { db } from "@/utils/firebase"
 import { doc, getDoc } from "firebase/firestore"
 
 const getUserWithId = async (id: string) => {
+    if(!id) return null
     const ref = doc(db, 'users', id)
-    console.log(id)
     const user = await getDoc(ref)
 
     if(user.exists()){
@@ -12,7 +12,7 @@ const getUserWithId = async (id: string) => {
         if(data.applied){
             delete data['applied']
         }
-        data['id'] = data.id
+        data['id'] = user.id
         return data as UserDetails
     }
     else{
