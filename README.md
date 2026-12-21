@@ -12,6 +12,7 @@ Built by [Kalash Jain](https://github.com/kalashjain1010) together with an inter
 
 - **Searchable project board**: full-text search over titles, roles, skills and descriptions, plus filters for work type (remote / hybrid / on-site) and skills, and sorting. Filters live in the URL, so a filtered view can be shared or bookmarked.
 - **Structured posts**: role, work type and up to 8 skill tags, with inline validation and character counters.
+- **Skill suggestions**: while you write a post, skills mentioned in the title, role or description (for example "Django" suggests Python, "Postgres" suggests SQL) appear as one-click chips. Matching runs in the browser with no API.
 - **At-a-glance cards**: relative "posted 3 days ago" dates, applicant counts and a "New" badge for posts from the last 48 hours.
 - **Apply in a minute**: the form is prefilled from your account, and after applying you can see your status ("Application sent" or "The poster is interested").
 - **Dashboard**: *My posts* (with applicant counts) and *My applications* (with status).
@@ -21,7 +22,7 @@ Built by [Kalash Jain](https://github.com/kalashjain1010) together with an inter
 
 ## Stack
 
-- [Next.js 14](https://nextjs.org/) (App Router, Metadata API, `next/og`) + TypeScript
+- [Next.js 16](https://nextjs.org/) (App Router, Metadata API, `next/og`) + React 19 + TypeScript
 - [Tailwind CSS 3.4](https://tailwindcss.com/) with a small design-token theme (`tailwind.config.js`) and UI primitives in `components/ui`
 - Fonts via `next/font`: [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) (display) and [Inter](https://fonts.google.com/specimen/Inter) (text)
 - [Firebase](https://firebase.google.com/): Authentication and Cloud Firestore
@@ -30,7 +31,7 @@ Built by [Kalash Jain](https://github.com/kalashjain1010) together with an inter
 ## Data model (Firestore)
 
 ```
-users/{uid}                           name, email, applied[]
+users/{uid}                           name, applied[]
 projects/{projectId}                  title, description, user_id, applicants[], created_at,
                                       role?, work_type? ('remote' | 'hybrid' | 'onsite'), skills[]?
 projects/{projectId}/applicants/{uid} name, email, phone_number, linkedin, status ('pending' | 'accepted')
@@ -38,11 +39,13 @@ projects/{projectId}/applicants/{uid} name, email, phone_number, linkedin, statu
 
 `role`, `work_type` and `skills` are optional, so posts created before they existed still render.
 
+Profiles are public one at a time (project pages show the poster's name) but can't be listed, and they hold no email address. Profiles created before this change may still have an `email` field; remove it from existing documents in the Firebase console.
+
 Recommended security rules are in [`firestore.rules`](./firestore.rules). They are **not** deployed automatically; paste them into the Firebase console (Firestore > Rules) or run `firebase deploy --only firestore:rules`.
 
 ## Getting started
 
-Requires Node.js 18.17 or newer.
+Requires Node.js 20.9 or newer (22.18 or newer to run the unit tests).
 
 ```bash
 git clone https://github.com/kalashjain1010/Colab.git
@@ -104,5 +107,6 @@ In Firebase Auth, enable the **Email/Password** sign-in provider.
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run the unit tests (Node's built-in test runner) |
 | `npm run emulators` | Start the Auth + Firestore emulators |
 | `npm run seed` | Seed the emulators with demo data |
